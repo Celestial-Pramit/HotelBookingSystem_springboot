@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Booking Management')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header('booking')}"></header>
+
+<main class="page-main">
+    <section class="page-hero">
+        <div class="hero-card">
+            <span class="hero-eyebrow">Reservations</span>
+            <h1>Booking Management</h1>
+            <p>Manage Hotel Reservations</p>
+        </div>
+    </section>
+
+    <section class="page-content">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title" th:text="${booking.id != null} ? 'Edit Booking' : 'Booking Form'">Booking Form</h2>
+            </div>
+
+            <form th:action="${booking.id != null} ? @{/bookings/update} : @{/bookings/add}"
+                  th:object="${booking}" method="post" novalidate>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="guest">Guest <span class="required">*</span></label>
+                        <select id="guest" class="form-control" th:field="*{guest.id}">
+                            <option value="">Select guest...</option>
+                            <option th:each="g : ${guests}" th:value="${g.id}" th:text="${g.name + ' (' + g.email + ')'}"></option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('guest')}" th:errors="*{guest}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="room">Room <span class="required">*</span></label>
+                        <select id="room" class="form-control" th:field="*{room.id}">
+                            <option value="">Select room...</option>
+                            <option th:each="r : ${availableRooms}" th:value="${r.id}"
+                                    th:text="'Room ' + ${r.roomNumber} + ' - Floor ' + ${r.floor} + ' - ' + ${r.type} + ' - $' + ${#numbers.formatDecimal(r.price, 1, 2)}"></option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('room')}" th:errors="*{room}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paymentStatus">Payment Status <span class="required">*</span></label>
+                        <select id="paymentStatus" class="form-control" th:field="*{paymentStatus}">
+                            <option th:each="s : ${paymentStatuses}" th:value="${s}" th:text="${#strings.capitalize(s)}"></option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('paymentStatus')}" th:errors="*{paymentStatus}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="checkIn">Check In <span class="required">*</span></label>
+                        <input type="date" id="checkIn" class="form-control" th:field="*{checkIn}">
+                        <span class="field-error" th:if="${#fields.hasErrors('checkIn')}" th:errors="*{checkIn}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="checkOut">Check Out <span class="required">*</span></label>
+                        <input type="date" id="checkOut" class="form-control" th:field="*{checkOut}">
+                        <span class="field-error" th:if="${#fields.hasErrors('checkOut')}" th:errors="*{checkOut}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="days">Number of Days</label>
+                        <input type="text" id="days" class="form-control" readonly tabindex="-1"
+                               th:value="${booking.days != null ? booking.days : 0}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="amount">Amount</label>
+                        <input type="text" id="amount" class="form-control" readonly tabindex="-1"
+                               th:value="'$' + ${#numbers.formatDecimal(booking.amount != null ? booking.amount : 0, 1, 2)}">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-gold"
+                            th:text="${booking.id != null} ? 'Update Booking' : 'Save Booking'">Save Booking</button>
+                    <a th:if="${booking.id != null}" class="btn btn-outline" th:href="@{/bookings}">Cancel</a>
+                    <button type="reset" class="btn btn-outline">Reset</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Booking History <span class="count-chip" th:text="${#lists.size(bookings)}">0</span></h2>
+            </div>
+
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Floor</th>
+                        <th>Check In</th>
+                        <th>Check Out</th>
+                        <th>Days</th>
+                        <th>Amount</th>
+                        <th>Payment Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b : ${bookings}">
+                        <td><strong th:text="'BK-' + ${b.id}"></strong></td>
+                        <td th:text="${b.guest.name}"></td>
+                        <td th:text="'Room ' + ${b.room.roomNumber}"></td>
+                        <td th:text="${b.room.floor}"></td>
+                        <td th:text="${b.checkIn}"></td>
+                        <td th:text="${b.checkOut}"></td>
+                        <td th:text="${b.days}"></td>
+                        <td th:text="'$' + ${#numbers.formatDecimal(b.amount, 1, 2)}"></td>
+                        <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(b.paymentStatus)}"
+                                  th:text="${#strings.capitalize(b.paymentStatus)}"></span></td>
+                        <td class="actions-cell">
+                            <a class="btn btn-sm btn-navy" th:href="@{/bookings/edit/{id}(id=${b.id})}">Edit</a>
+                            <a class="btn btn-sm btn-danger" th:href="@{/bookings/delete/{id}(id=${b.id})}">Delete</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="empty-state" th:if="${#lists.isEmpty(bookings)}">No bookings found.</p>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

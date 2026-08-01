@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Guest Management')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header('guest')}"></header>
+
+<main class="page-main">
+    <section class="page-hero">
+        <div class="hero-card">
+            <span class="hero-eyebrow">People</span>
+            <h1>Guest Management</h1>
+            <p>Register and Manage Hotel Guests</p>
+        </div>
+    </section>
+
+    <section class="page-content">
+        <p class="alert alert-error" th:if="${error}" th:text="${error}"></p>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title" th:text="${guest.id != null} ? 'Edit Guest' : 'Guest Registration Form'">Guest Registration Form</h2>
+            </div>
+
+            <form th:action="${guest.id != null} ? @{/guests/update} : @{/guests/add}"
+                  th:object="${guest}" method="post" novalidate>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name">Full Name <span class="required">*</span></label>
+                        <input type="text" id="name" class="form-control" th:field="*{name}" placeholder="e.g. John Doe" autocomplete="off">
+                        <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email <span class="required">*</span></label>
+                        <input type="email" id="email" class="form-control" th:field="*{email}" placeholder="e.g. john@example.com" autocomplete="off">
+                        <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mobile">Mobile Number <span class="required">*</span></label>
+                        <input type="tel" id="mobile" class="form-control" th:field="*{mobile}" placeholder="e.g. +1 555 0100" autocomplete="off">
+                        <span class="field-error" th:if="${#fields.hasErrors('mobile')}" th:errors="*{mobile}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="passportNumber">Passport Number <span class="required">*</span></label>
+                        <input type="text" id="passportNumber" class="form-control" th:field="*{passportNumber}" placeholder="e.g. AB1234567" autocomplete="off">
+                        <span class="field-error" th:if="${#fields.hasErrors('passportNumber')}" th:errors="*{passportNumber}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="passportExpiry">Passport Expiry Date <span class="required">*</span></label>
+                        <input type="date" id="passportExpiry" class="form-control" th:field="*{passportExpiry}">
+                        <span class="field-error" th:if="${#fields.hasErrors('passportExpiry')}" th:errors="*{passportExpiry}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="country">Country <span class="required">*</span></label>
+                        <input type="text" id="country" class="form-control" th:field="*{country}" placeholder="e.g. United States" autocomplete="off">
+                        <span class="field-error" th:if="${#fields.hasErrors('country')}" th:errors="*{country}"></span>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="specialRequest">Special Request</label>
+                        <textarea id="specialRequest" class="form-control" th:field="*{specialRequest}" placeholder="Any special requests for the stay..."></textarea>
+                        <span class="field-error" th:if="${#fields.hasErrors('specialRequest')}" th:errors="*{specialRequest}"></span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-gold"
+                            th:text="${guest.id != null} ? 'Update Guest' : 'Save Guest'">Save Guest</button>
+                    <a th:if="${guest.id != null}" class="btn btn-outline" th:href="@{/guests}">Cancel</a>
+                    <button type="reset" class="btn btn-outline">Reset</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Registered Guests <span class="count-chip" th:text="${#lists.size(guests)}">0</span></h2>
+                <form th:action="@{/guests}" method="get" class="search-wrap" role="search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"/>
+                        <path d="m20 20-3.5-3.5"/>
+                    </svg>
+                    <input type="search" name="keyword" class="form-control search-input"
+                           placeholder="Search guests..." autocomplete="off" th:value="${param.keyword}">
+                </form>
+            </div>
+
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Guest ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Mobile</th>
+                        <th>Passport Number</th>
+                        <th>Country</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="g : ${guests}">
+                        <td><strong th:text="'G-' + ${g.id}"></strong></td>
+                        <td th:text="${g.name}"></td>
+                        <td th:text="${g.email}"></td>
+                        <td th:text="${g.mobile}"></td>
+                        <td th:text="${g.passportNumber}"></td>
+                        <td th:text="${g.country}"></td>
+                        <td class="actions-cell">
+                            <a class="btn btn-sm btn-navy" th:href="@{/guests/edit/{id}(id=${g.id})}">Edit</a>
+                            <a class="btn btn-sm btn-danger" th:href="@{/guests/delete/{id}(id=${g.id})}">Delete</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="empty-state" th:if="${#lists.isEmpty(guests)}">No guests found.</p>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
