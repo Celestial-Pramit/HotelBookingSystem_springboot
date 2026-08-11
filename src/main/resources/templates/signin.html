@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign In')}"></head>
+<body>
+
+<main class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <svg class="brand-logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M3 21h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <rect x="5" y="4" width="14" height="17" rx="1" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M9 21v-4h6v4" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M9 8h2M13 8h2M9 12h2M13 12h2M9 16h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span class="auth-brand-name">HOTELADMIN</span>
+        </div>
+
+        <h1 class="auth-title">Sign In</h1>
+        <p class="auth-subtitle">Welcome back. Sign in to manage your hotel.</p>
+
+        <p class="alert alert-error" th:if="${param.error}">Invalid email or password</p>
+        <p class="alert alert-success" th:if="${param.logout}">You have been signed out</p>
+        <p class="alert alert-info" th:if="${param.registered}">Account created &mdash; please sign in</p>
+
+        <form th:action="@{/signin}" method="post">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" class="form-control"
+                       placeholder="e.g. john@example.com" required autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control"
+                       placeholder="Your password" required>
+            </div>
+
+            <button type="submit" class="btn btn-gold btn-block">Sign In</button>
+        </form>
+
+        <p class="auth-switch">New here? <a th:href="@{/signup}" href="/signup">Create an account</a></p>
+    </div>
+</main>
+
+</body>
+</html>

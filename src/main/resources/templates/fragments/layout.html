@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -42,6 +42,14 @@
             <li>
                 <a th:href="@{/bookings}" href="/bookings" th:classappend="${page == 'booking'} ? 'active' : ''"
                    th:aria-current="${page == 'booking'} ? 'page' : null">Booking Management</a>
+            </li>
+            <li class="nav-user-item">
+                <span class="nav-user" sec:authentication="name">user@hotel.com</span>
+            </li>
+            <li>
+                <form th:action="@{/logout}" method="post" class="logout-form">
+                    <button type="submit" class="logout-link">Sign Out</button>
+                </form>
             </li>
         </ul>
     </nav>

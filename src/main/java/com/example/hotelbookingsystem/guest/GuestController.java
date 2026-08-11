@@ -29,7 +29,7 @@ public class GuestController {
         model.addAttribute("guest", new Guest());
         return "guest";
     }
-
+//both are same bcz of search method
     // Add form
     @GetMapping("/add")
     public String addForm(Model model) {
@@ -43,7 +43,7 @@ public class GuestController {
         log.info("Guest submitted: {}", guest);
 
         if (bindingResult.hasErrors()) {
-            model.addAttribute("guests", guestService.getAll());
+            model.addAttribute("guests", guestService.getAll());//list jate show kore
             return "guest";
         }
 

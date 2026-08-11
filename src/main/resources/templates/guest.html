@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Guest Management')}"></head>
 <body>
 
@@ -113,7 +113,7 @@
                         <td th:text="${g.country}"></td>
                         <td class="actions-cell">
                             <a class="btn btn-sm btn-navy" th:href="@{/guests/edit/{id}(id=${g.id})}">Edit</a>
-                            <a class="btn btn-sm btn-danger" th:href="@{/guests/delete/{id}(id=${g.id})}">Delete</a>
+                            <a class="btn btn-sm btn-danger" sec:authorize="hasRole('ADMIN')" th:href="@{/guests/delete/{id}(id=${g.id})}">Delete</a>
                         </td>
                     </tr>
                     </tbody>
